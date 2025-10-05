@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>{% if object %}Редактировать задачу{% else %}Создать задачу{% endif %}</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_name">Название задачи:</label>
+                {{ form.name }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_description">Описание:</label>
+                {{ form.description }}
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_priority">Приоритет:</label>
+                    {{ form.priority }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_status">Статус:</label>
+                    {{ form.status }}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_tine_limit">Срок выполнения:</label>
+                {{ form.tine_limit }}
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    {% if object %}Обновить{% else %}Создать{% endif %}
+                </button>
+                <a href="{% url 'task_list' %}" class="btn-cancel">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="task-container">
+    <div class="task-header">
+        <h2>Мои задачи</h2>
+        <a href="{% url 'task_create' %}" class="btn-primary">Добавить задачу</a>
+    </div>
+
+    <div class="task-columns">
+        <!-- To Do Column -->
+        <div class="task-column">
+            <h3 class="column-title todo">To Do</h3>
+            <div class="task-list">
+                {% for task in tasks %}
+                    {% if task.status == 'todo' %}
+                    <div class="task-card priority-{{ task.priority }}">
+                        <div class="task-header">
+                            <h4>{{ task.name }}</h4>
+                            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                        {% if task.tine_limit %}
+                        <div class="task-deadline">
+                            📅 {{ task.tine_limit }}
+                        </div>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'change_status' task.pk 'inwork' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">В работу</button>
+                            </form>
+                            <a href="{% url 'task_update' task.pk %}" class="btn-small">Редакт.</a>
+                            <a href="{% url 'task_delete' task.pk %}" class="btn-small btn-danger">Удалить</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="no-tasks">Нет задач</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- In Work Column -->
+        <div class="task-column">
+            <h3 class="column-title inwork">In Work</h3>
+            <div class="task-list">
+                {% for task in tasks %}
+                    {% if task.status == 'inwork' %}
+                    <div class="task-card priority-{{ task.priority }}">
+                        <div class="task-header">
+                            <h4>{{ task.name }}</h4>
+                            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                        {% if task.tine_limit %}
+                        <div class="task-deadline">
+                            📅 {{ task.tine_limit }}
+                        </div>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'change_status' task.pk 'completed' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">Завершить</button>
+                            </form>
+                            <form method="post" action="{% url 'change_status' task.pk 'todo' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">Вернуть</button>
+                            </form>
+                            <a href="{% url 'task_update' task.pk %}" class="btn-small">Редакт.</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="no-tasks">Нет задач в работе</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Completed Column -->
+        <div class="task-column">
+            <h3 class="column-title completed">Completed</h3>
+            <div class="task-list">
+                {% for task in tasks %}
+                    {% if task.status == 'completed' %}
+                    <div class="task-card priority-{{ task.priority }} completed-task">
+                        <div class="task-header">
+                            <h4>{{ task.name }}</h4>
+                            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                        {% if task.tine_limit %}
+                        <div class="task-deadline">
+                            📅 {{ task.tine_limit }}
+                        </div>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'change_status' task.pk 'inwork' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">В работу</button>
+                            </form>
+                            <a href="{% url 'task_delete' task.pk %}" class="btn-small btn-danger">Удалить</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="no-tasks">Нет завершенных задач</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

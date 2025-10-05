@@ -1,14 +1,46 @@
 from django.db import models
 from django.contrib.auth.models import User
-
-# Create your models here.
+from django.urls import reverse
 
 class Task(models.Model):
+    STATUS_CHOICES = [
+        ('todo', 'To do'),
+        ('inwork', 'In work'), 
+        ('completed', 'Completed'),
+    ]
+    PRIORITY_CHOICES = [
+        ('low', 'Low'),
+        ('medium', 'Medium'),
+        ('high', 'High'),
+    ]
+    
     name = models.CharField(max_length=99)
     description = models.TextField()
-    status = models.CharField(max_length=99, choices=[('todo', 'To do'), ('inwork', 'In work'), ('completed', 'Completed')], default='todo')
-    priority = models.CharField(max_length=99, choices=[('low', 'Low'), ('medium', 'Medium'), ('high', 'High')], default='medium')
+    status = models.CharField(max_length=99, choices=STATUS_CHOICES, default='todo')
+    priority = models.CharField(max_length=99, choices=PRIORITY_CHOICES, default='medium')
     tine_limit = models.DateField(null=True, blank=True)
-    creator = models.ForeignKey(User, on_delete=models.DO_NOTHING, related_name='tasks')
-    
-    
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tasks')
+    # Убрали created_at и updated_at чтобы избежать проблем с миграциями
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse('task_list')
+
+    def change_status(self, new_status):
+        """Изменяет статус задачи"""
+        self.status = new_status
+        self.save()
+
+    def get_status_display_class(self):
+        """Возвращает CSS класс для статуса"""
+        status_classes = {
+            'todo': 'status-todo',
+            'inwork': 'status-inwork', 
+            'completed': 'status-completed'
+        }
+        return status_classes.get(self.status, '')
+
+    class Meta:
+        ordering = ['-id']  # Сортируем по ID вместо created_at
