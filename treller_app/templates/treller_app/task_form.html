@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>Створити завдання</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_name">Назва завдання:</label>
+                <input type="text" name="name" id="id_name" class="form-control" required maxlength="99">
+            </div>
+            
+            <div class="form-group">
+                <label for="id_description">Опис:</label>
+                <textarea name="description" id="id_description" class="form-control" rows="4"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_priority">Пріоритет:</label>
+                    <select name="priority" id="id_priority" class="form-control">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_tine_limit">Термін виконання:</label>
+                    <input type="date" name="tine_limit" id="id_tine_limit" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Створити завдання</button>
+                <a href="{% url 'task_list' %}" class="btn-cancel">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

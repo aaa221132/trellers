@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>Ви вийшли з системи</h2>
+        <p>Дякуємо, що скористалися нашим сервісом!</p>
+        <div class="auth-links">
+            <a href="{% url 'login' %}" class="btn-primary">Увійти знову</a>
+            <a href="{% url 'task_list' %}" class="btn-cancel">На головну</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

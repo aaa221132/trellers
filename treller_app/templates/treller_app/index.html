@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="task-container">
+    <div class="task-header">
+        <h2>Мої завдання</h2>
+        {% if user.is_authenticated %}
+            <a href="{% url 'task_create' %}" class="btn-primary">Додати завдання</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn-primary">Увійти для створення завдань</a>
+        {% endif %}
+    </div>
+
+    {% if not user.is_authenticated %}
+    <div class="auth-message">
+        <p>📝 Для створення та управління завданнями необхідно <b><a href="{% url 'login' %}">увійти в систему</a></b> або <b><a href="{% url 'register' %}">зареєструватися</a></b></p>
+    </div>
+    {% endif %}
+
+    <div class="task-columns">
+        <!-- To Do Column -->
+        <div class="task-column">
+            <h3 class="column-title todo">To Do</h3>
+            <div class="task-list">
+                {% for task in tasks %}
+                    {% if task.status == 'todo' %}
+                    <div class="task-card priority-{{ task.priority }}">
+                        <div class="task-header">
+                            <h4>{{ task.name }}</h4>
+                            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                        {% if task.tine_limit %}
+                        <div class="task-deadline">
+                            📅 {{ task.tine_limit }}
+                        </div>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'change_status' task.pk 'inwork' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">В роботу</button>
+                            </form>
+                            <a href="{% url 'task_update' task.pk %}" class="btn-small">Редакт.</a>
+                            <a href="{% url 'task_delete' task.pk %}" class="btn-small btn-danger">Видалити</a>
+                            <a href="{% url 'task_ditail' task.pk %}" class="btn-small btn-info">Деталі</a>
+                        
+                        </div>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="no-tasks">Немає завдань</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- In Work Column -->
+        <div class="task-column">
+            <h3 class="column-title inwork">In Work</h3>
+            <div class="task-list">
+                {% for task in tasks %}
+                    {% if task.status == 'inwork' %}
+                    <div class="task-card priority-{{ task.priority }}">
+                        <div class="task-header">
+                            <h4>{{ task.name }}</h4>
+                            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                        {% if task.tine_limit %}
+                        <div class="task-deadline">
+                            📅 {{ task.tine_limit }}
+                        </div>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'change_status' task.pk 'completed' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">Завершити</button>
+                            </form>
+                            <form method="post" action="{% url 'change_status' task.pk 'todo' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">Повернути</button>
+                            </form>
+                            <a href="{% url 'task_update' task.pk %}" class="btn-small">Редакт.</a>
+                            <a href="{% url 'task_ditail' task.pk %}" class="btn-small btn-info">Деталі</a>
+
+                        </div>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="no-tasks">Немає завдань у роботі</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Completed Column -->
+        <div class="task-column">
+            <h3 class="column-title completed">Completed</h3>
+            <div class="task-list">
+                {% for task in tasks %}
+                    {% if task.status == 'completed' %}
+                    <div class="task-card priority-{{ task.priority }} completed-task">
+                        <div class="task-header">
+                            <h4>{{ task.name }}</h4>
+                            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+                        </div>
+                        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+                        {% if task.tine_limit %}
+                        <div class="task-deadline">
+                            📅 {{ task.tine_limit }}
+                        </div>
+                        {% endif %}
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'change_status' task.pk 'inwork' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-small">В роботу</button>
+                            </form>
+                            <a href="{% url 'task_ditail' task.pk %}" class="btn-small btn-info">Деталі</a>
+
+                        </div>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="no-tasks">Немає завершених завдань</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

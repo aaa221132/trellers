@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if task.status == 'todo' %}
+    <div class="task-card priority-{{ task.priority }}">
+        <div class="task-header">
+            <h4>{{ task.name }}</h4>
+            <span class="priority-badge {{ task.priority }}">{{ task.get_priority_display }}</span>
+        </div>
+        <p class="task-description">{{ task.description|truncatewords:20 }}</p>
+        {% if task.tine_limit %}
+        <div class="task-deadline">
+            📅 {{ task.tine_limit }}
+        </div>
+        {% endif %}
+        <div class="task-actions">
+            <form method="post" action="{% url 'change_status' task.pk 'inwork' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-small">В роботу</button>
+            </form>
+            <a href="{% url 'task_update' task.pk %}" class="btn-small">Редакт.</a>
+            <a href="{% url 'task_delete' task.pk %}" class="btn-small btn-danger">Видалити</a>
+        </div>
+    </div>
+{% endif %}
+    
+
+<div>
+        <h2>Коментарі</h2>    
+        {%for comment in task.comments.all %}
+            <div class="comment">
+                <p><strong>{{ comment.author.username }}</strong> ({{ comment.created_at }}):</p>
+                <p>{{ comment.content }}</p>
+            </div>
+        {% empty %}
+            <p>Немає коментарів.</p>
+        {% endfor %}
+    <div>
+       
+        <div> 
+            <h3>Додати коментар</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ comment_form.as_p }}
+                <button type="submit" class="btn-small">Додати коментар</button>
+            </form>
+        </div>
+
+
+
+{%endblock%}

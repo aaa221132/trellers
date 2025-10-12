@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="delete-card">
+        <h2>Видалити завдання</h2>
+        <p>Ви впевнені, що хочете видалити завдання "{{ object.name }}"?</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="delete-actions">
+                <button type="submit" class="btn-danger">Видалити</button>
+                <a href="{% url 'task_list' %}" class="btn-cancel">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
